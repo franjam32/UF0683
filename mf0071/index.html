@@ -10,7 +10,7 @@ body{margin:0;background:#09171b;color:white;font:16px/1.35 system-ui,sans-serif
 main{width:min(100%,calc((100vh - 56px)*16/9));container-type:inline-size}
 .scene{position:relative;aspect-ratio:16/9;background:linear-gradient(130deg,#133f43,#06171c)}
 video{width:100%;height:100%;display:block}
-nav{position:absolute;inset:47% 1.4% 4.5% 55.2%;display:grid;grid-template-rows:auto auto 1fr 1fr;gap:1cqw;padding:1.55cqw 1.8cqw 1.8cqw;background:linear-gradient(125deg,#183d42ed,#081d26ee);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #9edbd6;border-radius:1.65cqw;box-shadow:0 10px 36px #00101750}
+nav{position:absolute;inset:2% 1.5% 54% 55.2%;display:grid;grid-template-rows:auto auto 1fr 1fr;gap:1cqw;padding:1.55cqw 1.8cqw 1.8cqw;background:linear-gradient(125deg,#183d42ed,#081d26ee);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #9edbd6;border-radius:1.65cqw;box-shadow:0 10px 36px #00101750}
 strong,b{color:#99eddf;font-size:1.32cqw;letter-spacing:.04em}
 h1{font-size:2.55cqw;line-height:1.1;margin:0 0 .45cqw}
 nav a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.25cqw;padding:0 1.1cqw;color:white;text-decoration:none;background:#79dbd718;border:1px solid #9cc9c8b3;border-radius:.75cqw;font-size:1.56cqw;font-weight:500;line-height:1.22}
@@ -27,11 +27,17 @@ nav{position:relative;inset:auto;margin:0 4%;padding:5%;gap:13px;border-radius:1
 strong,b{font-size:14px}h1{font-size:clamp(23px,6vw,32px)}nav a{font-size:16px;padding:14px 12px;gap:12px;border-radius:9px}
 footer{flex-wrap:wrap;padding:16px 4%}small{width:100%;text-align:left;font-size:14px}
 }
-footer small a{color:#99eddf}footer small{line-height:1.45}video{opacity:0}video.ready{opacity:1}
+footer small a{color:#99eddf}footer small{line-height:1.45}.footage{position:relative;aspect-ratio:16/9;overflow:hidden}
+.footage video{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover;opacity:0;transition:opacity .45s}
+.footage .active{opacity:1}
+@media(min-aspect-ratio:11/10) and (min-width:761px){nav{gap:.65cqw;padding:1.15cqw 1.55cqw}nav a{font-size:1.48cqw}#collar{object-position:30% center;transform:translateX(-8%) scale(1.16)}}
 </style>
 <main>
 <div class="scene">
-<video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" src="https://upload.wikimedia.org/wikipedia/commons/8/88/El_rescat_dels_accidentats_de_tr%C3%A0nsit-_com_actuen_els_Bombers_de_la_Generalitat.webm#t=136"></video>
+<div class="footage" aria-hidden="true">
+<video class="active" muted playsinline preload="auto" disablepictureinpicture poster="https://images.pexels.com/videos/8944323/pexels-photo-8944323.jpeg?auto=compress&amp;w=1280" src="https://videos.pexels.com/video-files/8944323/8944323-hd_1920_1080_25fps.mp4"></video>
+<video id="collar" muted playsinline preload="auto" disablepictureinpicture src="https://videos.pexels.com/video-files/3981871/3981871-uhd_2560_1440_30fps.mp4"></video>
+</div>
 <nav aria-label="Unidades formativas">
 <strong>SANT0208 &nbsp;/&nbsp; MF0071_2</strong>
 <h1>Escolle unha unidade</h1>
@@ -41,29 +47,35 @@ footer small a{color:#99eddf}footer small{line-height:1.45}video{opacity:0}video
 </div>
 <footer>
 <button id="play">▶ Reproducir</button><button id="restart">↺ Volver ao inicio</button>
-<small>Técnicas de inmobilización, mobilización e traslado do paciente<br>Vídeo · <a href="https://commons.wikimedia.org/wiki/File:El_rescat_dels_accidentats_de_tr%C3%A0nsit-_com_actuen_els_Bombers_de_la_Generalitat.webm" target="_blank" rel="noopener">transitcatalunya · Rescate de tráfico</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · Fragmentos sen son</small>
+<small>Técnicas de inmobilización, mobilización e traslado do paciente<br>Vídeos de Pexels · <a href="https://www.pexels.com/video/paramedics-assisting-a-patient-8944323/" target="_blank" rel="noopener">Mikhail Nilov</a> · <a href="https://www.pexels.com/video/putting-neck-brace-on-a-woman-3981871/" target="_blank" rel="noopener">Gustavo Fring</a></small>
 </footer>
 </main>
 <script>
-const video=document.querySelector('video'), play=document.querySelector('#play'), restart=document.querySelector('#restart');
-function update(){play.textContent=video.paused?'▶ Reproducir':'Ⅱ Pausar'}
-const cuts=[[136,144],[183.2,185.55]];
-let index=0;
-function check(){
- if(video.seeking)return;
- if(video.currentTime<cuts[index][0]-.1){video.currentTime=cuts[index][0];return}
- if(video.currentTime>=cuts[index][1]){
- index=(index+1)%cuts.length;
- video.currentTime=cuts[index][0];return
- }
- video.classList.add('ready')
+const clips=[...document.querySelectorAll('video')],play=document.querySelector('#play');
+let current=0,running=false,pending=false;
+function label(){play.textContent=running?'Ⅱ Pausar':'▶ Reproducir'}
+function pause(){running=false;clips.forEach(v=>v.pause());label()}
+async function start(i){
+ if(pending)return;
+ pending=true;running=true;label();
+ const v=clips[i];v.muted=true;
+ if(i!==current||v.ended)v.currentTime=0;
+ try{
+ await v.play();
+ if(!running){v.pause();return}
+ clips.forEach(c=>{c.classList.toggle('active',c===v);if(c!==v)c.pause()});
+ current=i;
+ }catch{
+ if(running&&v.error&&!clips[1-i].error){pending=false;return start(1-i)}
+ pause()
+ }finally{pending=false}
 }
-video.onloadeddata=video.onseeked=video.ontimeupdate=check;
-video.onloadedmetadata=()=>{video.currentTime=cuts[0][0]};
-function start(){video.muted=true;video.play().catch(update)}
-video.onplay=video.onpause=video.onended=update;
-play.onclick=()=>video.paused?start():video.pause();
-restart.onclick=()=>{index=0;video.currentTime=cuts[0][0];start()};
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start();
-</script>
-</html>
+clips.forEach((v,i)=>{
+ function next(){if(running&&i===current&&!pending)start(clips[1-i].error?i:1-i)}
+ v.onended=next;
+ v.ontimeupdate=()=>{if(v.currentTime>=[6,10][i]){if(clips[1-i].error)v.currentTime=0;else next()}};
+});
+play.onclick=()=>running?pause():start(current);
+document.querySelector('#restart').onclick=()=>{clips[0].currentTime=0;start(0)};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start(0)
+</script></html>
