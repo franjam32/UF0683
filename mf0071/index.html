@@ -13,24 +13,25 @@ video{width:100%;height:100%;display:block}
 nav{position:absolute;inset:47% 1.4% 4.5% 55.2%;display:grid;grid-template-rows:auto auto 1fr 1fr;gap:1cqw;padding:1.55cqw 1.8cqw 1.8cqw;background:linear-gradient(125deg,#183d42ed,#081d26ee);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #9edbd6;border-radius:1.65cqw;box-shadow:0 10px 36px #00101750}
 strong,b{color:#99eddf;font-size:1.32cqw;letter-spacing:.04em}
 h1{font-size:2.55cqw;line-height:1.1;margin:0 0 .45cqw}
-a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.25cqw;padding:0 1.1cqw;color:white;text-decoration:none;background:#79dbd718;border:1px solid #9cc9c8b3;border-radius:.75cqw;font-size:1.56cqw;font-weight:500;line-height:1.22}
-a:after{content:"";width:.55em;height:.55em;border:solid #a8f3e7;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:.25em}
-a:hover,button:hover{background:#236067;border-color:#94ebde}
+nav a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.25cqw;padding:0 1.1cqw;color:white;text-decoration:none;background:#79dbd718;border:1px solid #9cc9c8b3;border-radius:.75cqw;font-size:1.56cqw;font-weight:500;line-height:1.22}
+nav a:after{content:"";width:.55em;height:.55em;border:solid #a8f3e7;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:.25em}
+nav a:hover,button:hover{background:#236067;border-color:#94ebde}
 :focus-visible{outline:3px solid #9fffea;outline-offset:2px}
 footer{display:flex;align-items:center;gap:10px;padding:7px 4px;min-height:54px}
 button{color:white;background:#14373c;border:1px solid #47706c;padding:8px 13px;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}
 small{margin-left:auto;color:#a8c6c7;text-align:right;font-size:clamp(12px,1.23cqw,18px)}
 @media(max-aspect-ratio: 11/10),(max-width:760px){
 main{width:100%}.scene{aspect-ratio:auto;overflow:hidden;background:none}
-video{width:183%;height:auto;margin-left:-1%;margin-top:-6%;margin-bottom:-10%;mask-image:linear-gradient(black 70%,transparent 99%);-webkit-mask-image:linear-gradient(black 70%,transparent 99%)}
+video{width:100%;height:auto;margin-bottom:-3%;mask-image:linear-gradient(black 70%,transparent 99%);-webkit-mask-image:linear-gradient(black 70%,transparent 99%)}
 nav{position:relative;inset:auto;margin:0 4%;padding:5%;gap:13px;border-radius:18px}
-strong,b{font-size:14px}h1{font-size:clamp(23px,6vw,32px)}a{font-size:16px;padding:14px 12px;gap:12px;border-radius:9px}
+strong,b{font-size:14px}h1{font-size:clamp(23px,6vw,32px)}nav a{font-size:16px;padding:14px 12px;gap:12px;border-radius:9px}
 footer{flex-wrap:wrap;padding:16px 4%}small{width:100%;text-align:left;font-size:14px}
 }
+footer small a{color:#99eddf}footer small{line-height:1.45}video{opacity:0}video.ready{opacity:1}
 </style>
 <main>
 <div class="scene">
-<video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" src="/UF0678/mf0070/benvida-mirada-frontal.mp4"></video>
+<video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true" src="https://upload.wikimedia.org/wikipedia/commons/8/88/El_rescat_dels_accidentats_de_tr%C3%A0nsit-_com_actuen_els_Bombers_de_la_Generalitat.webm#t=136"></video>
 <nav aria-label="Unidades formativas">
 <strong>SANT0208 &nbsp;/&nbsp; MF0071_2</strong>
 <h1>Escolle unha unidade</h1>
@@ -40,16 +41,29 @@ footer{flex-wrap:wrap;padding:16px 4%}small{width:100%;text-align:left;font-size
 </div>
 <footer>
 <button id="play">▶ Reproducir</button><button id="restart">↺ Volver ao inicio</button>
-<small>Técnicas de inmobilización, mobilización e traslado do paciente</small>
+<small>Técnicas de inmobilización, mobilización e traslado do paciente<br>Vídeo · <a href="https://commons.wikimedia.org/wiki/File:El_rescat_dels_accidentats_de_tr%C3%A0nsit-_com_actuen_els_Bombers_de_la_Generalitat.webm" target="_blank" rel="noopener">transitcatalunya · Rescate de tráfico</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · Fragmentos sen son</small>
 </footer>
 </main>
 <script>
 const video=document.querySelector('video'), play=document.querySelector('#play'), restart=document.querySelector('#restart');
 function update(){play.textContent=video.paused?'▶ Reproducir':'Ⅱ Pausar'}
+const cuts=[[136,144],[183.2,185.55]];
+let index=0;
+function check(){
+ if(video.seeking)return;
+ if(video.currentTime<cuts[index][0]-.1){video.currentTime=cuts[index][0];return}
+ if(video.currentTime>=cuts[index][1]){
+ index=(index+1)%cuts.length;
+ video.currentTime=cuts[index][0];return
+ }
+ video.classList.add('ready')
+}
+video.onloadeddata=video.onseeked=video.ontimeupdate=check;
+video.onloadedmetadata=()=>{video.currentTime=cuts[0][0]};
 function start(){video.muted=true;video.play().catch(update)}
 video.onplay=video.onpause=video.onended=update;
 play.onclick=()=>video.paused?start():video.pause();
-restart.onclick=()=>{video.currentTime=0;start()};
+restart.onclick=()=>{index=0;video.currentTime=cuts[0][0];start()};
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start();
 </script>
 </html>
